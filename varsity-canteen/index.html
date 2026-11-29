@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Varsity Canteen Pre-Order</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="site-header">
+    <h1>🍽️ Varsity Canteen Pre-Order</h1>
+    <nav class="header-right">
+      <div class="filters" id="filters">
+        <button class="filter-btn active" data-category="All">All</button>
+        <button class="filter-btn" data-category="Meals">Meals</button>
+        <button class="filter-btn" data-category="Snacks">Snacks</button>
+        <button class="filter-btn" data-category="Drinks">Drinks</button>
+      </div>
+      <span id="userInfo" class="user-info"></span>
+      <button id="logoutBtn" class="filter-btn">Logout</button>
+      <a class="staff-link" href="staff.html">Staff Dashboard →</a>
+    </nav>
+  </header>
+
+  <main class="layout">
+    <section class="content">
+      <h2 class="section-title">Menu</h2>
+      <div id="menuGrid" class="menu-grid"></div>
+
+      <h2 class="section-title">My Active Orders</h2>
+      <div id="myOrders" class="orders-list">
+        <p class="muted">No orders to show yet.</p>
+      </div>
+    </section>
+
+    <aside class="cart">
+      <h2>🛒 Your Cart</h2>
+      <div id="cartItems" class="cart-items"></div>
+      <div class="cart-total">Total: <strong id="cartTotal">৳0</strong></div>
+
+      <form id="checkoutForm" class="checkout-form">
+        <p class="muted" id="orderingAs"></p>
+        <button type="submit" class="btn btn-primary">Place Order</button>
+      </form>
+      <p id="message" class="message"></p>
+    </aside>
+  </main>
+
+  <script src="student.js"></script>
+</body>
+</html>

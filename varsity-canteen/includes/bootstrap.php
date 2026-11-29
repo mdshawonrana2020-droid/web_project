@@ -1,0 +1,42 @@
+<?php
+require_once __DIR__ . '/config.php';
+require_once __DIR__ . '/db.php';
+require_once __DIR__ . '/smtp.php';
+
+ini_set('display_errors', '0');
+header('Content-Type: application/json; charset=utf-8');
+session_set_cookie_params(['httponly' => true, 'samesite' => 'Lax']);
+session_start();
+
+function json_out($data, int $code = 200): void {
+    http_response_code($code);
+    echo json_encode($data, JSON_UNESCAPED_UNICODE);
+    exit;
+}
+function fail(string $msg, int $code = 400, array $extra = []): void {
+    json_out(array_merge(['error' => $msg], $extra), $code);
+}
+function body(): array {
+    $d = json_decode(file_get_contents('php://input'), true);
+    return is_array($d) ? $d : [];
+}
+function current_user(): ?array {
+    if (empty($_SESSION['user_id'])) return null;
+    $st = db()->prepare('SELECT id, name, student_id, email FROM users WHERE id = ? AND verified = 1');
+    $st->execute([$_SESSION['user_id']]);
+    return $st->fetch() ?: null;
+}
+function require_user(): array {
+    $u = current_user();
+    if (!$u) fail('Please log in first.', 401);
+    return $u;
+}
+function is_staff(): bool { return !empty($_SESSION['staff']); }
+function require_staff(): void {
+    if (!is_staff()) fail('Staff PIN required.', 401);
+}
+
+set_exception_handler(function (Throwable $e) {
+    $hint = ($e instanceof PDOException) ? ' Make sure MySQL is started in the XAMPP Control Panel.' : '';
+    fail('Server error: ' . $e->getMessage() . $hint, 500);
+});
