@@ -5,10 +5,10 @@ $method = $_SERVER['REQUEST_METHOD'];
 $flow = ['Pending', 'Preparing', 'Ready', 'Completed'];
 
 if ($method === 'GET') {
-    if (is_staff()) {
+    $user = require_user();
+    if ($user['role'] === 'staff') {
         $rows = $pdo->query('SELECT * FROM orders ORDER BY created_at DESC, id DESC')->fetchAll();
     } else {
-        $user = require_user();
         $st = $pdo->prepare('SELECT * FROM orders WHERE student_id = ? ORDER BY created_at DESC, id DESC');
         $st->execute([$user['student_id']]);
         $rows = $st->fetchAll();
@@ -17,12 +17,13 @@ if ($method === 'GET') {
 }
 
 if ($method === 'POST') {
-    $user = require_user();
+    $user = require_user('student');
     $items = body()['items'] ?? [];
     if (!is_array($items) || count($items) === 0) fail('Your cart is empty.');
 
     // Prices come from the database, never from the browser.
     $lookup = $pdo->prepare('SELECT name, price FROM menu_items WHERE id = ?');
+    $lines = [];
     $parts = [];
     $total = 0.0;
     foreach ($items as $it) {
@@ -32,13 +33,24 @@ if ($method === 'POST') {
         $lookup->execute([$id]);
         $row = $lookup->fetch();
         if (!$row) fail('An item in your cart is no longer on the menu.');
+        $lines[] = [$row['name'], $qty, (float)$row['price']];
         $parts[] = $qty . ' x ' . $row['name'];
         $total += $row['price'] * $qty;
     }
 
-    $st = $pdo->prepare("INSERT INTO orders (student_name, student_id, items_summary, total_amount, status) VALUES (?, ?, ?, ?, 'Pending')");
-    $st->execute([$user['name'], $user['student_id'], implode(', ', $parts), $total]);
-    json_out(['id' => (int)$pdo->lastInsertId(), 'status' => 'Pending', 'total_amount' => $total], 201);
+    $pdo->beginTransaction();
+    try {
+        $st = $pdo->prepare("INSERT INTO orders (student_name, student_id, items_summary, total_amount, status) VALUES (?, ?, ?, ?, 'Pending')");
+        $st->execute([$user['name'], $user['student_id'], implode(', ', $parts), $total]);
+        $orderId = (int)$pdo->lastInsertId();
+        $li = $pdo->prepare('INSERT INTO order_items (order_id, item_name, qty, unit_price) VALUES (?, ?, ?, ?)');
+        foreach ($lines as $l) $li->execute([$orderId, $l[0], $l[1], $l[2]]);
+        $pdo->commit();
+    } catch (Throwable $e) {
+        $pdo->rollBack();
+        throw $e;
+    }
+    json_out(['id' => $orderId, 'status' => 'Pending', 'total_amount' => $total], 201);
 }
 
 if ($method === 'PATCH') {

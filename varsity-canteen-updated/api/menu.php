@@ -4,6 +4,7 @@ $pdo = db();
 $method = $_SERVER['REQUEST_METHOD'];
 
 if ($method === 'GET') {
+    require_user(); // any logged-in student or staff
     json_out($pdo->query('SELECT * FROM menu_items ORDER BY id')->fetchAll());
 }
 

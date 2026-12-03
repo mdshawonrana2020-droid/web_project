@@ -30,15 +30,46 @@ function db(): PDO {
         created_at DATETIME DEFAULT CURRENT_TIMESTAMP
     ) CHARACTER SET utf8mb4");
 
+    $pdo->exec("CREATE TABLE IF NOT EXISTS order_items (
+        id INT AUTO_INCREMENT PRIMARY KEY,
+        order_id INT NOT NULL,
+        item_name VARCHAR(100) NOT NULL,
+        qty INT NOT NULL,
+        unit_price DOUBLE NOT NULL,
+        INDEX (order_id)
+    ) CHARACTER SET utf8mb4");
+
     $pdo->exec("CREATE TABLE IF NOT EXISTS users (
         id INT AUTO_INCREMENT PRIMARY KEY,
         name VARCHAR(100) NOT NULL,
         student_id VARCHAR(50) NOT NULL,
         email VARCHAR(150) NOT NULL UNIQUE,
         password_hash VARCHAR(255) NOT NULL,
+        role VARCHAR(10) NOT NULL DEFAULT 'student',
         verified TINYINT DEFAULT 0,
         code VARCHAR(10) NULL,
         code_expires BIGINT NULL
+    ) CHARACTER SET utf8mb4");
+
+    // Upgrade older installs that do not have the role column yet
+    if (!$pdo->query("SHOW COLUMNS FROM users LIKE 'role'")->fetch()) {
+        $pdo->exec("ALTER TABLE users ADD COLUMN role VARCHAR(10) NOT NULL DEFAULT 'student'");
+    }
+
+    $pdo->exec("CREATE TABLE IF NOT EXISTS purchases (
+        id INT AUTO_INCREMENT PRIMARY KEY,
+        item_name VARCHAR(100) NOT NULL,
+        quantity DOUBLE NOT NULL,
+        unit VARCHAR(20) NOT NULL,
+        total_cost DOUBLE NOT NULL,
+        supplier VARCHAR(100),
+        purchase_date DATE NOT NULL,
+        created_by INT
+    ) CHARACTER SET utf8mb4");
+
+    $pdo->exec("CREATE TABLE IF NOT EXISTS settings (
+        k VARCHAR(50) PRIMARY KEY,
+        v TEXT
     ) CHARACTER SET utf8mb4");
 
     if ((int)$pdo->query('SELECT COUNT(*) FROM menu_items')->fetchColumn() === 0) {
@@ -56,4 +87,27 @@ function db(): PDO {
         foreach ($seed as $row) $st->execute($row);
     }
     return $pdo;
+}
+
+// ---------- Settings helpers (SMTP details saved from setup.html) ----------
+function get_setting(string $key): ?string {
+    $st = db()->prepare('SELECT v FROM settings WHERE k = ?');
+    $st->execute([$key]);
+    $v = $st->fetchColumn();
+    return $v === false ? null : (string)$v;
+}
+function set_setting(string $key, string $value): void {
+    db()->prepare('INSERT INTO settings (k, v) VALUES (?, ?) ON DUPLICATE KEY UPDATE v = VALUES(v)')
+        ->execute([$key, $value]);
+}
+function smtp_user(): string {
+    $v = get_setting('smtp_user');
+    return trim($v !== null && $v !== '' ? $v : SMTP_USER);
+}
+function smtp_pass(): string {
+    $v = get_setting('smtp_pass');
+    return preg_replace('/\s+/', '', $v !== null && $v !== '' ? $v : SMTP_PASS);
+}
+function smtp_configured(): bool {
+    return smtp_user() !== '' && smtp_pass() !== '';
 }

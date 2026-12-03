@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Email Setup - Varsity Canteen</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="site-header"><h1>⚙️ Email (SMTP) Setup</h1></header>
+  <div class="auth-wrap">
+    <div class="auth-box">
+      <p class="muted">One-time setup so the system can send real verification emails through Gmail. Works only on the computer running XAMPP.</p>
+      <p id="status" class="message"></p>
+
+      <form id="saveForm" class="checkout-form">
+        <label for="smtpUser">Gmail address (sender)</label>
+        <input type="email" id="smtpUser" value="mdshawonrana24@gmail.com" required>
+        <label for="smtpPass">Google App Password (16 characters)</label>
+        <input type="text" id="smtpPass" placeholder="abcd efgh ijkl mnop" autocomplete="off" required>
+        <button type="submit" class="btn btn-primary">Save</button>
+      </form>
+
+      <form id="testForm" class="checkout-form" style="margin-top:22px">
+        <label for="testTo">Send a test email to</label>
+        <input type="email" id="testTo" placeholder="any email you can open" required>
+        <button type="submit" class="btn btn-secondary">Send test email</button>
+      </form>
+
+      <p id="msg" class="message"></p>
+      <p style="margin-top:14px"><a href="login.html">← Back to login</a></p>
+    </div>
+  </div>
+  <script src="setup.js"></script>
+</body>
+</html>

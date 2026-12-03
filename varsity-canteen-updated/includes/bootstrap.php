@@ -22,19 +22,21 @@ function body(): array {
 }
 function current_user(): ?array {
     if (empty($_SESSION['user_id'])) return null;
-    $st = db()->prepare('SELECT id, name, student_id, email FROM users WHERE id = ? AND verified = 1');
+    $st = db()->prepare('SELECT id, name, student_id, email, role FROM users WHERE id = ? AND verified = 1');
     $st->execute([$_SESSION['user_id']]);
-    return $st->fetch() ?: null;
-}
-function require_user(): array {
-    $u = current_user();
-    if (!$u) fail('Please log in first.', 401);
+    $u = $st->fetch();
+    if (!$u) return null;
+    $u['id'] = (int)$u['id'];
     return $u;
 }
-function is_staff(): bool { return !empty($_SESSION['staff']); }
-function require_staff(): void {
-    if (!is_staff()) fail('Staff PIN required.', 401);
+// Requires a logged-in user; optionally of one role ('student' or 'staff').
+function require_user(?string $role = null): array {
+    $u = current_user();
+    if (!$u) fail('Please log in first.', 401);
+    if ($role !== null && $u['role'] !== $role) fail('This action is only for ' . $role . ' accounts.', 403);
+    return $u;
 }
+function require_staff(): array { return require_user('staff'); }
 
 set_exception_handler(function (Throwable $e) {
     $hint = ($e instanceof PDOException) ? ' Make sure MySQL is started in the XAMPP Control Panel.' : '';

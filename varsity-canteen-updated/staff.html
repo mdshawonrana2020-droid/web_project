@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Canteen Staff Dashboard</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="site-header">
+    <h1>👨‍🍳 Canteen Staff Dashboard</h1>
+    <nav class="header-right">
+      <span id="userInfo" class="user-info"></span>
+      <button id="logoutBtn" class="filter-btn">Logout</button>
+    </nav>
+  </header>
+
+  <div id="dashboard" class="hidden">
+    <div class="tabs" id="tabs">
+      <button class="tab active" data-tab="orders">📋 Orders</button>
+      <button class="tab" data-tab="menu">🍽️ Menu</button>
+      <button class="tab" data-tab="purchases">🛒 Purchases</button>
+      <button class="tab" data-tab="reports">📊 Reports</button>
+    </div>
+
+    <!-- ORDERS -->
+    <section id="tab-orders" class="panel">
+      <h2 class="section-title">Incoming Orders</h2>
+      <div id="ordersBoard" class="orders-list"></div>
+    </section>
+
+    <!-- MENU -->
+    <section id="tab-menu" class="panel hidden">
+      <div class="two-col">
+        <div>
+          <h2 class="section-title">Current Menu</h2>
+          <div id="menuList" class="cart-items tall"></div>
+        </div>
+        <aside class="cart">
+          <h2>Add Menu Item</h2>
+          <form id="menuForm" class="checkout-form">
+            <label for="itemName">Item Name</label>
+            <input type="text" id="itemName" required placeholder="e.g. Fried Rice">
+            <label for="itemCategory">Category</label>
+            <select id="itemCategory" required>
+              <option value="Meals">Meals</option>
+              <option value="Snacks">Snacks</option>
+              <option value="Drinks">Drinks</option>
+            </select>
+            <label for="itemPrice">Price (৳)</label>
+            <input type="number" id="itemPrice" min="1" step="1" required placeholder="e.g. 80">
+            <label for="itemEmoji">Emoji Icon</label>
+            <input type="text" id="itemEmoji" required maxlength="4" placeholder="e.g. 🍜">
+            <button type="submit" class="btn btn-primary">Add Item</button>
+          </form>
+          <p id="menuMessage" class="message"></p>
+        </aside>
+      </div>
+    </section>
+
+    <!-- PURCHASES -->
+    <section id="tab-purchases" class="panel hidden">
+      <div class="two-col">
+        <div>
+          <h2 class="section-title">Purchase Report <small class="muted" id="purchaseTotal"></small></h2>
+          <div class="table-wrap">
+            <table class="table">
+              <thead><tr><th>Date</th><th>Item</th><th>Qty</th><th>Supplier</th><th class="num">Cost</th><th class="no-print"></th></tr></thead>
+              <tbody id="purchaseRows"></tbody>
+            </table>
+          </div>
+          <button class="btn btn-secondary no-print" id="printPurchases" style="margin-top:12px">🖨 Print</button>
+        </div>
+        <aside class="cart no-print">
+          <h2>Record a Purchase</h2>
+          <form id="purchaseForm" class="checkout-form">
+            <label for="pItem">Item (e.g. Rice, Chicken, Oil)</label>
+            <input type="text" id="pItem" required>
+            <label for="pQty">Quantity</label>
+            <input type="number" id="pQty" min="0.01" step="0.01" required>
+            <label for="pUnit">Unit</label>
+            <select id="pUnit">
+              <option>kg</option><option>g</option><option>litre</option><option>ml</option>
+              <option>pcs</option><option>dozen</option><option>packet</option>
+            </select>
+            <label for="pCost">Total Cost (৳)</label>
+            <input type="number" id="pCost" min="1" step="0.01" required>
+            <label for="pSupplier">Supplier (optional)</label>
+            <input type="text" id="pSupplier">
+            <label for="pDate">Purchase Date</label>
+            <input type="date" id="pDate" required>
+            <button type="submit" class="btn btn-primary">Save Purchase</button>
+          </form>
+          <p id="purchaseMessage" class="message"></p>
+        </aside>
+      </div>
+    </section>
+
+    <!-- REPORTS -->
+    <section id="tab-reports" class="panel hidden">
+      <div class="report-bar no-print">
+        <div class="filters">
+          <button class="period-btn active" data-period="daily">Daily</button>
+          <button class="period-btn" data-period="weekly">Weekly</button>
+          <button class="period-btn" data-period="monthly">Monthly</button>
+        </div>
+        <button class="btn btn-secondary" id="printReports">🖨 Print report</button>
+      </div>
+      <p class="muted">Sales count only <strong>Completed</strong> orders. Profit = Sales − Purchases.</p>
+
+      <div id="statCards" class="stat-cards"></div>
+
+      <h2 class="section-title" id="historyTitle">Sales &amp; Purchase History</h2>
+      <div class="table-wrap">
+        <table class="table">
+          <thead><tr><th>Period</th><th class="num">Orders</th><th class="num">Sales</th><th class="num">Purchases</th><th class="num">Profit</th></tr></thead>
+          <tbody id="historyRows"></tbody>
+        </table>
+      </div>
+
+      <h2 class="section-title">Best-Selling Items</h2>
+      <div class="table-wrap">
+        <table class="table">
+          <thead><tr><th>Item</th><th class="num">Qty Sold</th><th class="num">Revenue</th></tr></thead>
+          <tbody id="topRows"></tbody>
+        </table>
+      </div>
+
+      <h2 class="section-title">Sales Details (completed orders)</h2>
+      <div class="table-wrap">
+        <table class="table">
+          <thead><tr><th>Date &amp; Time</th><th>Order</th><th>Student</th><th>Items</th><th class="num">Total</th></tr></thead>
+          <tbody id="recentRows"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <script src="staff.js"></script>
+</body>
+</html>

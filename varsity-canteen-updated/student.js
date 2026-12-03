@@ -176,6 +176,7 @@ async function init() {
   try {
     const { ok, data } = await api('api/auth.php?action=me');
     if (!ok) throw new Error('not logged in');
+    if (data.role !== 'student') { window.location.href = 'staff.html'; return; }
     currentUser = data;
   } catch (err) {
     window.location.href = 'login.html';
